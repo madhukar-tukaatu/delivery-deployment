@@ -137,8 +137,8 @@ services:
       - /sys:/sys:ro
       - /var/lib/docker/:/var/lib/docker:ro
       - /dev/disk/:/dev/disk:ro
-    mem_limit: 192m
-    cpus: 0.20
+    mem_limit: 384m
+    cpus: 0.30
     networks:
       - monitoring
 
