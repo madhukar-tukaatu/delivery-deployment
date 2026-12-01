@@ -56,6 +56,7 @@ services:
       - redis
     volumes:
       - backend_storage:/var/www/html/storage
+      - ./monitoring/php-fpm/zz-status.conf:/usr/local/etc/php-fpm.d/zz-status.conf:ro
     networks:
       - delivery
     command: php-fpm
@@ -78,6 +79,7 @@ services:
       - redis
     volumes:
       - backend_storage:/var/www/html/storage
+      - ./monitoring/php-fpm/zz-status.conf:/usr/local/etc/php-fpm.d/zz-status.conf:ro
     networks:
       - delivery
     command: php artisan queue:work redis --queue=high,emails,broadcasts,notifications,webhooks,settlements,reports,default --tries=3 --timeout=120
@@ -96,6 +98,7 @@ services:
       - redis
     volumes:
       - backend_storage:/var/www/html/storage
+      - ./monitoring/php-fpm/zz-status.conf:/usr/local/etc/php-fpm.d/zz-status.conf:ro
     networks:
       - delivery
     command: php artisan schedule:work
@@ -132,6 +135,7 @@ services:
       - ../delivery-backend:/var/www/html:ro
       - backend_storage:/var/www/html/storage:ro
       - ./nginx/backend.conf:/etc/nginx/conf.d/default.conf:ro
+      - ./nginx/backend-upstream.conf:/etc/nginx/snippets/backend-upstream.conf:ro
       - /etc/localtime:/etc/localtime:ro
       - /etc/timezone:/etc/timezone:ro
     networks:
