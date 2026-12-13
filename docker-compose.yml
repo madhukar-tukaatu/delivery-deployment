@@ -44,6 +44,7 @@ services:
       - delivery
 
   backend-app:
+    image: delivery-backend:latest
     build:
       context: ../delivery-backend
     container_name: delivery-backend-app
@@ -67,8 +68,7 @@ services:
       retries: 12
       start_period: 20s
   backend-queue:
-    build:
-      context: ../delivery-backend
+    image: delivery-backend:latest
     container_name: delivery-backend-queue
     restart: unless-stopped
     env_file:
@@ -86,8 +86,7 @@ services:
     
 
   backend-scheduler:
-    build:
-      context: ../delivery-backend
+    image: delivery-backend:latest
     container_name: delivery-backend-scheduler
     restart: unless-stopped
     env_file:
@@ -104,8 +103,7 @@ services:
     command: php artisan schedule:work
 
   backend-reverb:
-    build:
-      context: ../delivery-backend
+    image: delivery-backend:latest
     container_name: delivery-backend-reverb
     restart: unless-stopped
     env_file:
