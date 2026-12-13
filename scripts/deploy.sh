@@ -2,6 +2,9 @@
 
 set -euo pipefail
 
+exec 9>/tmp/delivery-deploy.lock
+flock -x 9
+
 BASE_DIR="/var/www/delivery"
 COMPOSE_ENV=".env.production"
 MAX_WAIT_SECONDS=120
@@ -102,9 +105,24 @@ git -C delivery-deployment clean -fd -e .env.production
 log "Moving to deployment repo..."
 cd "$BASE_DIR/delivery-deployment"
 
-log "Building and starting Docker containers..."
-docker compose --env-file "$COMPOSE_ENV" build --pull
-docker compose --env-file "$COMPOSE_ENV" up -d --remove-orphans
+export BUILDX_NO_DEFAULT_ATTESTATIONS=1
+
+log "Pruning old Docker images & build cache to free disk space..."
+docker image prune -f || true
+docker builder prune -af || true
+rm -rf /tmp/.tmp-compose-* || true
+
+log "Building backend containers..."
+docker compose --env-file "$COMPOSE_ENV" build backend-app backend-nginx
+docker compose --env-file "$COMPOSE_ENV" up -d --remove-orphans backend-app backend-nginx backend-queue backend-scheduler backend-reverb
+docker image prune -f || true
+docker builder prune -af || true
+
+log "Building frontend container..."
+docker compose --env-file "$COMPOSE_ENV" build frontend
+docker compose --env-file "$COMPOSE_ENV" up -d --remove-orphans frontend
+docker image prune -f || true
+docker builder prune -af || true
 
 # Always recreate nginx after backend rebuild so it never keeps a dead upstream IP
 log "Recreating backend-nginx against current backend-app..."
