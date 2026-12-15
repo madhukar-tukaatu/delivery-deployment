@@ -20,5 +20,7 @@ jobs:
           password: ${{ secrets.DEV_VPS_PASSWORD }}
           script: |
             cd /var/www/delivery/delivery-deployment
+            git fetch origin deploy
+            git reset --hard origin/deploy
             bash scripts/deploy.sh deploy
 
